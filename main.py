@@ -28,6 +28,24 @@ output directory is never removed: it is the grader mount point.
 
 import os
 
+def validate_length(text: str) -> None:
+    """Gate: 1-200 characters, single line, not whitespace-only."""
+    if not text.strip():
+        raise ValueError("entry must not be empty or whitespace-only")
+    if len(text) > 200:
+        raise ValueError("entry is %d characters, over the 200 limit" % len(text))
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+
+
+def validate_format(text: str) -> None:
+    """Gate: exactly one sentence — exactly one period, at the end."""
+    if text.count(".") != 1:
+        raise ValueError("entry must contain exactly one period, found %d" % text.count("."))
+    if not text.endswith("."):
+        raise ValueError("entry must end with a single period")
+
+
 ENTRY = (
     "You don't scroll because you're bored, you scroll because putting "
     "the phone down at 1am would mean admitting the day is over and you "
@@ -40,6 +58,8 @@ def main() -> None:
     if not out_dir:
         raise SystemExit("MAKEFUN_OUTPUT_DIR (or OUT_DIR) is not set")
     os.makedirs(out_dir, exist_ok=True)
+    validate_length(ENTRY)
+    validate_format(ENTRY)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(ENTRY + "\n")
